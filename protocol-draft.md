@@ -5,9 +5,10 @@ Nothing has been measured yet. The final version gets a date and a DOI before th
 
 1. **Tasks.** Up to 150 research coding tasks, drawn at random with a published seed from three open collections:
    [SciCode](https://arxiv.org/abs/2407.13168) (80 problems), [ScienceAgentBench](https://arxiv.org/abs/2410.05080)
-   (the 38 of 102 tasks that end in data, not in a picture) and [BixBench](https://arxiv.org/abs/2503.00096) (one numerical
+   (the 38 of 102 tasks that end in data, not in a picture; counted on 29 December 2026 from the output file names in the
+   [verified version](https://huggingface.co/datasets/osunlp/ScienceAgentBench)) and [BixBench](https://arxiv.org/abs/2503.00096) (one numerical
    question from each of about 50 analyses). None is used to develop the tool. Task numbers are published, not the benchmark files.
-   Before the draw, a count on separate development tasks shows how often an outside source exists. If it is fewer than half,
+   Before the draw, a count on separate development tasks shows how often an outside source exists. If one exists for fewer than half of them,
    analyses of public data are added; the published value that sets the label is blocked for all arms.
 2. **Frozen programs.** An AI agent solves each task once. From these programs, 30 that run cleanly but give a wrong
    result and 30 that give the right one are drawn. If there are fewer, the largest equal number is used. All arms check the
@@ -27,5 +28,6 @@ Nothing has been measured yet. The final version gets a date and a DOI before th
 9. **Measured.** Wrong results found for the right reason, false alarms on right results, how often no outside source was
    found, minutes of human time per program.
 10. **Success, fixed in advance.** D finds at least 9 more of the 30 wrong results than A, with at most 3 false alarms on the
-    30 right ones. Second fixed comparison: D against C, which shows what the outside source adds. Anything else is reported
-    just as openly.
+    30 right ones. If there are fewer than 30 programs per group, the same shares apply: D finds at least 30 percentage points
+    more of the wrong results than A, with false alarms on at most 10% of the right ones. Second fixed comparison: D against C,
+    which shows what the outside source adds. Anything else is reported just as openly.

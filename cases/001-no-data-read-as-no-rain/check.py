@@ -2,10 +2,11 @@
 
 Second source: the hourly rain record of the German weather service (DWD Open Data), read directly, without odlscan's
 code. For each event the script takes the nearest gauge within 20 km that has a reading between two hours before the
-event and one hour after it. 0.1 mm in one of these hours counts as rain.
+event and one hour after it. "Rain": at least 0.1 mm in one of these hours. "No rain": a reading for every one of these
+hours, all below 0.1 mm. "Incomplete": some hours have no reading and the others are dry.
 Also read: odlscan's published event list (GitHub) and the station list of the radiation network (BfS).
 Needs Python 3.10 or newer, no packages; about a minute, about 100 small files. With a file name as argument the
-result for every event is written as CSV: python3 check.py result.csv
+result for every event is written as CSV, with the readings used: python3 check.py result.csv
 """
 import csv
 import io
@@ -68,7 +69,7 @@ for line in get(DWD + "RR_Stundenwerte_Beschreibung_Stationen.txt").decode("lati
     if len(c) > 6 and c[0].isdigit() and int(c[0]) in files:
         stations.append((int(c[0]), float(c[4]), float(c[5])))
 
-events = [dict(e, result="no reading within 20 km", gauge="", km="") for e in events]
+events = [dict(e, result="no reading within 20 km", gauge="", km="", mm="") for e in events]
 for e in events:
     first = datetime.strptime(e["von_utc"], "%Y-%m-%dT%H") - timedelta(hours=2)
     last = datetime.strptime(e["bis_utc"], "%Y-%m-%dT%H") + timedelta(hours=1)
@@ -87,20 +88,24 @@ while open_events:  # first the nearest gauge for every event, then the next one
         distance, i = e["near"][step]
         values = [record[i][h] for h in e["hours"] if h in record[i]]
         if values:
-            e.update(result="rain" if max(values) >= RAIN_MM else "no rain", gauge=i, km=f"{distance:.1f}")
+            dry = "no rain" if len(values) == len(e["hours"]) else "incomplete"
+            e.update(result="rain" if max(values) >= RAIN_MM else dry, gauge=i, km=f"{distance:.1f}",
+                     mm=" ".join(str(record[i].get(h, "-")) for h in e["hours"]))
     step += 1
     open_events = [e for e in open_events if not e["gauge"] and len(e["near"]) > step]
 
 count = Counter((e["result"], e["regenmesser"]) for e in events)
 print(f"Claim: {len(events)} regional rises without rain at the gauge")
 print(f"Second source: {len(record)} gauges of the weather service, read directly")
-for result in ("rain", "no rain", "no reading within 20 km"):
+for result in ("rain", "no rain", "incomplete", "no reading within 20 km"):
     print(f"  {result:24}{count[result, '1'] + count[result, '0']:4}"
           f"   (odlscan had gauge data for {count[result, '1']}, none for {count[result, '0']})")
-print("Result:", "disagreement, ask a person" if any(e["result"] == "rain" for e in events) else "agreement")
+kinds = {e["result"] for e in events}
+print("Result:", "disagreement, ask a person" if "rain" in kinds
+      else "agreement" if kinds == {"no rain"} else "open, readings are missing, ask a person")
 if len(sys.argv) > 1:
     with open(sys.argv[1], "w", newline="", encoding="utf-8") as f:
         table = csv.writer(f)
-        table.writerow(["probe", "name", "from_utc", "to_utc", "gauge_data_in_odlscan", "weather_service", "gauge", "km"])
+        table.writerow(["probe", "name", "from_utc", "to_utc", "gauge_data_in_odlscan", "weather_service", "gauge", "km", "mm_per_hour"])
         table.writerows([e["kenn"], e["name"], e["von_utc"], e["bis_utc"], "yes" if e["regenmesser"] == "1" else "no",
-                         e["result"], e["gauge"], e["km"]] for e in events)
+                         e["result"], e["gauge"], e["km"], e["mm"]] for e in events)

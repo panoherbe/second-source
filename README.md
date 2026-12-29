@@ -11,7 +11,7 @@ The person decides.
 
 | | |
 |---|---|
-| [Case 1](cases/001-no-data-read-as-no-rain/card.md) | An analysis written by an AI agent, 13 green tests, and 139 events "without rain". The weather service's own record shows rain in 103 of them. [The check](cases/001-no-data-read-as-no-rain/check.py) reproduces it from public data. |
+| [Case 1](cases/001-no-data-read-as-no-rain/card.md) | An analysis written by an AI agent, 13 green tests, and 139 events "without rain". The weather service's own record shows rain in 103 of them, at a gauge within 20 km and between two hours before and one hour after the event. The project had disclosed the gap in its data the next day; the rain is new. [The check](cases/001-no-data-read-as-no-rain/check.py) reproduces it from public data. |
 | [Card template](cases/card-template.md) | The form for every further case |
 | [Protocol, draft 0](protocol-draft.md) | How second-source checks will be compared with ordinary tests, written before any measurement |
 
@@ -27,6 +27,7 @@ First draft, December 2026. The tool itself comes next. Comments on the protocol
 
 ## Licence
 
-Code: Apache-2.0 ([LICENSE](LICENSE)). Cards, protocol and other texts: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code: Apache-2.0 ([LICENSE](LICENSE)). Cards, protocol, result files and other texts:
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each card names the sources of its data and their licences.
 
 Panagiotis Herbe · [panoherbe.com](https://panoherbe.com)
